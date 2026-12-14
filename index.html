@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Managing Technological Change</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#ffffff; --surface:#f4f5f7; --surface-2:#eceef1; --ink:#1d1f24; --muted:#5b6470;
+  --line:#d9dce1; --maroon:#8c1d2c; --maroon-soft:#f6e9eb; --on-maroon:#ffffff;
+  --seg1:#8c1d2c; --seg2:#a8394a; --seg3:#5b6470; --seg4:#7b8591; --seg5:#b98a3e; --seg6:#9a6f2c;
+  --ok:#2f6b4f;
+  color-scheme: light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 64px);scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.6 "Public Sans",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+h1,h2,h3{font-family:"Newsreader",Georgia,"Times New Roman",serif;font-weight:600;line-height:1.15;margin:0}
+a{color:var(--maroon)}
+:focus-visible{outline:3px solid var(--maroon);outline-offset:2px;border-radius:4px}
+.wrap{max-width:960px;margin:0 auto;padding:0 1.25rem}
+
+/* nav */
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:1rem;height:56px;overflow-x:auto;scrollbar-width:none}
+.nav .wrap::-webkit-scrollbar{display:none}
+.nav .course{font-weight:700;color:var(--maroon);white-space:nowrap;font-size:.9rem}
+.nav a.l{color:var(--muted);text-decoration:none;font-size:.9rem;white-space:nowrap;padding:.25rem 0}
+.nav a.l:hover{color:var(--ink)}
+.nav .prog{margin-left:auto;white-space:nowrap;font-size:.85rem;color:var(--muted);display:flex;align-items:center;gap:.5rem}
+.nav .prog .bar{width:72px;height:6px;background:var(--surface-2);border-radius:3px;overflow:hidden}
+.nav .prog .bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
+
+/* hero */
+header.hero{padding:3.5rem 0 2.5rem;border-bottom:1px solid var(--line)}
+.kicker{color:var(--maroon);font-weight:600;font-size:.95rem;margin:0 0 .75rem}
+.hero h1{font-size:clamp(2.1rem,5vw,3.4rem);max-width:16ch;letter-spacing:-.01em}
+.hero p.lede{font-size:1.15rem;color:var(--muted);max-width:60ch;margin:1.25rem 0 2rem}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.facts div{background:var(--bg);padding:1rem 1.1rem}
+.facts dt{font-size:.82rem;color:var(--muted);margin-bottom:.2rem}
+.facts dd{margin:0;font-weight:600}
+
+section{padding:3rem 0;border-bottom:1px solid var(--line)}
+section h2{font-size:clamp(1.6rem,3.2vw,2.1rem);margin-bottom:.6rem}
+section > .wrap > p.intro{color:var(--muted);max-width:62ch;margin:0 0 1.75rem}
+
+/* rules */
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.25rem}
+.rule{border-left:3px solid var(--maroon);padding:.2rem 0 .2rem 1rem}
+.rule h3{font-family:"Public Sans",system-ui,sans-serif;font-size:1rem;font-weight:700;margin-bottom:.35rem}
+.rule ul{margin:0;padding-left:1.1rem;color:var(--ink)}
+.rule li{margin:.2rem 0}
+.honesty{margin-top:2rem;background:var(--maroon-soft);border-radius:10px;padding:1.25rem 1.4rem}
+.honesty strong{color:var(--maroon)}
+code,.file{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.9em;background:var(--surface);padding:.1em .4em;border-radius:4px;word-break:break-all}
+
+/* issues tabs */
+.tabs{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.25rem}
+.tab{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:.55rem 1.1rem;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--maroon);border-color:var(--maroon);color:var(--on-maroon)}
+.panel{background:var(--surface);border-radius:12px;padding:1.6rem 1.6rem 1.4rem}
+.panel[hidden]{display:none}
+.panel h3{font-size:1.5rem;margin-bottom:.75rem}
+.panel .ctx{max-width:65ch}
+.panel .task{margin-top:1rem;padding-top:1rem;border-top:1px solid var(--line);max-width:65ch}
+.args{display:grid;gap:.75rem;margin:1rem 0 0}
+.arg{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:.9rem 1rem}
+.arg b{color:var(--maroon)}
+
+/* points bar */
+.pts{margin:0 0 2rem}
+.pts .bar{display:flex;height:56px;border-radius:10px;overflow:hidden;gap:2px}
+.pts button{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:.95rem;transition:filter .2s,transform .2s}
+.pts button:hover,.pts button:focus-visible{filter:brightness(1.12)}
+.pts button:focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
+.pts .legend{display:flex;justify-content:space-between;font-size:.85rem;color:var(--muted);margin-top:.5rem}
+
+/* components */
+.comp{border:1px solid var(--line);border-radius:12px;margin-bottom:.9rem;background:var(--bg);overflow:hidden}
+.comp summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:auto 1fr auto;gap:1rem;align-items:center;padding:1.1rem 1.25rem}
+.comp summary::-webkit-details-marker{display:none}
+.comp .n{width:2.2rem;height:2.2rem;border-radius:50%;display:grid;place-items:center;font-family:"Newsreader",Georgia,serif;font-weight:600;font-size:1.2rem;color:#fff}
+.comp .t{font-weight:700;font-size:1.05rem}
+.comp .t small{display:block;font-weight:400;color:var(--muted);font-size:.9rem}
+.comp .p{font-weight:700;white-space:nowrap}
+.comp .p::after{content:"";display:inline-block;width:.5rem;height:.5rem;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg) translateY(-3px);margin-left:.9rem;transition:transform .2s}
+.comp[open] .p::after{transform:rotate(-135deg) translateY(-1px)}
+.comp .body{padding:0 1.25rem 1.4rem 4.45rem;max-width:calc(65ch + 4.45rem)}
+.comp .body ul{padding-left:1.1rem;margin:.4rem 0}
+.comp .body li{margin:.25rem 0}
+.comp .ex{background:var(--surface);border-radius:8px;padding:.85rem 1rem;margin:.9rem 0 0;font-size:.95rem}
+.comp .ex b{display:block;font-size:.82rem;color:var(--muted);font-weight:600;margin-bottom:.2rem}
+.comp.flash{box-shadow:0 0 0 3px var(--maroon)}
+@media (max-width:600px){.comp .body{padding-left:1.25rem}}
+
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:.9rem 0;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{text-align:left;vertical-align:top;padding:.65rem .8rem;border-bottom:1px solid var(--line)}
+th{background:var(--surface);font-weight:600;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.vt{min-width:760px}
+
+/* rubric */
+.bands{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.75rem;margin-top:1.5rem}
+.band{border-radius:10px;padding:1rem 1.1rem;background:var(--surface)}
+.band .r{font-family:"Newsreader",Georgia,serif;font-size:1.5rem;font-weight:600}
+.band .g{font-size:.85rem;color:var(--muted);margin-bottom:.35rem}
+.band p{margin:0;font-size:.92rem}
+.band.top{background:var(--maroon-soft)}
+.band.top .r{color:var(--maroon)}
+
+/* mistakes */
+.mist{display:grid;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.mist div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:1.5rem;padding:1rem 1.25rem;border-bottom:1px solid var(--line)}
+.mist div:last-child{border-bottom:0}
+.mist div:nth-child(odd){background:var(--surface)}
+.mist b{font-weight:600}
+.mist span{color:var(--muted)}
+@media (max-width:600px){.mist div{grid-template-columns:1fr;gap:.25rem}}
+
+/* checklist */
+.check{display:grid;gap:.5rem;max-width:720px}
+.check label{display:flex;gap:.85rem;align-items:flex-start;padding:.75rem 1rem;border:1px solid var(--line);border-radius:10px;cursor:pointer;transition:background .2s,border-color .2s}
+.check input{appearance:none;flex:none;width:1.3rem;height:1.3rem;margin:.1rem 0 0;border:2px solid var(--muted);border-radius:5px;display:grid;place-items:center;cursor:pointer}
+.check input:checked{background:var(--ok);border-color:var(--ok)}
+.check input:checked::after{content:"";width:.35rem;height:.65rem;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.check label:has(input:checked){background:var(--surface);border-color:transparent}
+.check label:has(input:checked) span{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line)}
+.check .sub{margin-left:2.15rem}
+.checkhead{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1.25rem}
+.checkhead .count{font-weight:700}
+.btn{font:inherit;font-weight:600;font-size:.9rem;background:none;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:.4rem .9rem;cursor:pointer}
+.btn:hover{color:var(--ink);border-color:var(--muted)}
+.done-msg{color:var(--ok);font-weight:600}
+
+/* tips & resources */
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:2rem}
+.two h3{font-size:1.3rem;margin-bottom:.6rem}
+.two ul{padding-left:1.1rem;margin:0}
+.two li{margin:.35rem 0}
+.do{display:grid;gap:.6rem;margin-top:.5rem}
+.do div{font-size:.95rem;padding:.7rem .9rem;border-radius:8px;background:var(--surface)}
+.do s{color:var(--muted)}
+
+footer{padding:2.5rem 0 3rem;color:var(--muted);font-size:.9rem}
+@media print{.nav,.btn{display:none}.comp .body{display:block}details>*{display:block}}
+
+.muted{color:var(--muted)}
+.video{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:0 0 2rem;max-width:760px;background:var(--surface)}
+.vhead,.vfoot{display:flex;justify-content:space-between;align-items:center;padding:.7rem 1rem}
+.vlink{font-size:.88rem;font-weight:600;margin-right:auto;margin-left:0}
+.vfoot{gap:1rem;flex-wrap:wrap}
+.vt-title{font-weight:700}.vt-dur{color:var(--muted);font-size:.88rem;font-variant-numeric:tabular-nums}
+.vframe{aspect-ratio:400/285;background:#000}
+.vframe iframe{width:100%;height:100%;border:0;display:block}
+.btn.on{color:var(--ok);border-color:var(--ok)}
+.btn.primary{background:var(--maroon);border-color:var(--maroon);color:var(--on-maroon)}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem;margin-bottom:2rem}
+.role{border-radius:12px;padding:1.3rem 1.4rem;background:var(--surface);position:relative}
+.role.gm{background:var(--maroon-soft)}
+.role h3{font-size:1.4rem;margin:.4rem 0 .5rem}
+.role p{margin:.3rem 0}
+.tag{display:inline-block;font-weight:700;font-size:.8rem;letter-spacing:.06em;padding:.15rem .55rem;border-radius:999px;background:var(--maroon);color:var(--on-maroon)}
+.role.fm .tag{background:var(--seg5);color:#fff}
+.activity{border:1px solid var(--line);border-radius:12px;padding:1.3rem 1.4rem}
+.ahead{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+.ahead h3{font-size:1.3rem}
+.score{font-weight:700;color:var(--maroon);white-space:nowrap}
+.fb{font-weight:600;color:var(--ok)}
+.sortlist,.matchlist{display:grid;gap:.5rem;margin-top:1rem}
+.srow,.mrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.4rem 1rem;align-items:center;padding:.7rem .9rem;border:1px solid var(--line);border-radius:10px;transition:border-color .2s,background .2s}
+.srow .swhy{grid-column:1/-1;font-size:.9rem;color:var(--muted)}
+.srow .swhy:empty{display:none}
+.srow.ok,.mrow.ok{border-color:var(--ok)}
+.srow.no,.mrow.no{border-color:var(--maroon);background:var(--maroon-soft)}
+.sbtns{display:flex;gap:.35rem;flex-wrap:wrap}
+.sbtns button,.opts button{font:inherit;font-size:.88rem;font-weight:600;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:.35rem .8rem;cursor:pointer}
+.sbtns button[aria-pressed="true"]{background:var(--maroon);border-color:var(--maroon);color:var(--on-maroon)}
+@media (max-width:640px){.srow,.mrow{grid-template-columns:1fr}}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.6rem;margin-bottom:1rem}
+.tilebtn{font:inherit;font-weight:600;display:flex;flex-direction:column;align-items:flex-start;gap:.3rem;text-align:left;padding:.9rem 1rem;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer;transition:border-color .2s,background .2s}
+.tilebtn:hover{border-color:var(--muted)}
+.tilebtn[aria-selected="true"]{background:var(--maroon-soft);border-color:var(--maroon);color:var(--maroon)}
+.tilebtn .ic,.node .ic{font-size:1.4rem}
+.hub{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.5rem;align-items:center}
+@media (max-width:720px){.hub{grid-template-columns:1fr}}
+.ring{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:3.2rem;padding:.5rem}
+.node{font:inherit;display:flex;flex-direction:column;align-items:center;gap:.15rem;padding:1rem .6rem;border:2px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);cursor:pointer;transition:border-color .2s,transform .2s,background .2s;position:relative;z-index:1}
+.node b{font-size:1.05rem}.node small{color:var(--muted)}
+.node:hover{transform:translateY(-2px)}
+.node[aria-pressed="true"]{border-color:var(--maroon);background:var(--maroon-soft)}
+.core{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:86px;height:86px;border-radius:50%;background:var(--surface-2);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:1.5rem;z-index:2;border:2px dashed var(--muted)}
+.core small{font-size:.72rem;color:var(--muted);font-weight:600}
+.ring::before,.ring::after{content:"";position:absolute;background:var(--line);z-index:0}
+.ring::before{left:50%;top:10%;bottom:10%;width:2px}
+.ring::after{top:50%;left:10%;right:10%;height:2px}
+.detail{background:var(--surface);border-radius:12px;padding:1.4rem 1.5rem;min-height:220px}
+.detail h3{font-size:1.5rem;margin-bottom:.6rem}
+.detail dl{margin:0}.detail dt{font-size:.82rem;color:var(--muted);font-weight:600;margin-top:.6rem}.detail dd{margin:.1rem 0 0}
+.glue{border-left:3px solid var(--maroon);padding-left:1rem}
+.glue p{margin:.4rem 0}
+.st{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem}
+.stcol{display:grid;gap:.75rem;align-content:start}
+.sthead{font-weight:700;font-size:.85rem;letter-spacing:.06em;text-transform:uppercase;color:var(--maroon)}
+.stcard{background:var(--surface);border-radius:10px;padding:1rem 1.1rem}
+.stcard h4{font-family:"Newsreader",Georgia,serif;font-size:1.2rem;margin:0 0 .3rem}
+.stcard p{margin:0}
+.q{border:0;padding:0;margin:1.2rem 0 0}
+.q legend{font-weight:600;display:flex;gap:.6rem;align-items:baseline;padding:0;margin-bottom:.6rem}
+.qn{font-family:"Newsreader",Georgia,serif;color:var(--maroon);font-size:1.15rem}
+.opts{display:flex;flex-wrap:wrap;gap:.45rem}
+.opts button.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.opts button.no{background:var(--maroon-soft);border-color:var(--maroon);color:var(--maroon)}
+.opts button:disabled{cursor:default}
+.opts button:disabled:not(.ok):not(.no){opacity:.55}
+.qexp{margin:.5rem 0 0;font-size:.93rem}
+.qexp b{color:var(--maroon)}
+
+
+[hidden]{display:none!important}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:2rem;align-items:center}
+@media (max-width:760px){.hgrid{grid-template-columns:1fr}}
+.quote{font-family:"Newsreader",Georgia,serif;font-size:clamp(1.6rem,3.6vw,2.4rem);line-height:1.25;margin:0 0 1.2rem;font-weight:500}
+mark.hl{background:linear-gradient(transparent 60%,rgba(185,138,62,.45) 60%) no-repeat 0 0/0% 100%;color:inherit;transition:background-size 1s ease .3s;padding:0 .1em}
+mark.hl.in{background-size:100% 100%}
+.expo{width:100%;height:auto}
+.expo .ax{stroke:var(--muted);stroke-width:1.5}
+.expo .lb{font:600 11px "Public Sans",system-ui,sans-serif;fill:var(--muted)}
+.expo .lb2{font:600 11px "Public Sans",system-ui,sans-serif;fill:var(--muted);opacity:0;transition:opacity .4s 1.2s}
+.expo .lb3{font:700 12px "Public Sans",system-ui,sans-serif;fill:var(--maroon);opacity:0;transition:opacity .4s 2s}
+.expo .lin{fill:none;stroke:var(--line);stroke-width:3;stroke-dasharray:6 6;opacity:0;transition:opacity .6s .4s}
+.expo .exp{fill:none;stroke:var(--maroon);stroke-width:4.5;stroke-linecap:round;stroke-dasharray:400;stroke-dashoffset:400}
+.expo.in .exp{transition:stroke-dashoffset 2s ease-in .5s;stroke-dashoffset:0}
+.expo.in .lin,.expo.in .lb2,.expo.in .lb3{opacity:1}
+@media (prefers-reduced-motion: reduce){.expo .exp{stroke-dashoffset:0}.expo .lin,.expo .lb2,.expo .lb3{opacity:1}mark.hl{background-size:100% 100%}}
+/* shifts */
+.filters{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-bottom:1.2rem}
+.filters .tab[aria-pressed="true"]{background:var(--maroon);border-color:var(--maroon);color:var(--on-maroon)}
+.seen{margin-left:auto;font-weight:700;color:var(--maroon);font-size:.9rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:.8rem;align-items:start}
+@media (max-width:520px){.grid{grid-template-columns:1fr}}
+.shift{border:1px solid var(--line);border-left:5px solid var(--c);border-radius:12px;background:var(--bg);overflow:hidden;opacity:0;transform:translateY(12px);transition:opacity .45s,transform .45s,box-shadow .25s}
+.shift.in{opacity:1;transform:none}
+.shift.tech{--c:var(--maroon)}.shift.soc{--c:var(--ok)}
+.shift.open{box-shadow:0 6px 18px rgba(0,0,0,.08)}
+.shead{font:inherit;color:var(--ink);background:none;border:0;width:100%;text-align:left;cursor:pointer;display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:.7rem;align-items:center;padding:1rem 1.1rem .5rem}
+.sn{width:1.8rem;height:1.8rem;border-radius:50%;background:var(--c);color:#fff;font-weight:700;font-size:.85rem;display:grid;place-items:center}
+.shift.viewed .sn{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--c)}
+.sic{font-size:1.4rem}
+.stt b{display:block;font-size:1.05rem;line-height:1.3}
+.badge{display:inline-block;margin-top:.3rem;font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;border-radius:999px;padding:.15rem .6rem;color:#fff}
+.badge.high{background:var(--maroon)}.badge.med{background:var(--seg5)}
+.badge.sm{margin:0 0 0 .3rem;font-size:.65rem;vertical-align:1px}
+.chev{width:.6rem;height:.6rem;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .25s;margin-right:.3rem}
+.shift.open .chev{transform:rotate(-135deg)}
+.xrow{padding:0 1.1rem .8rem 3.6rem}
+@media (max-width:520px){.xrow{padding-left:1.1rem}}
+.sl{display:block;font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.xrow p{margin:.15rem 0 0;font-size:.95rem}
+.more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s ease}
+.more > .inner{overflow:hidden;min-height:0}
+.shift.open .more{grid-template-rows:1fr}
+.xrow.next .sl{color:var(--seg5)}
+.xrow.resp{background:var(--surface);margin:0 .6rem .7rem;border-radius:8px;padding:.7rem .8rem .8rem 3rem}
+.xrow.resp .sl{color:var(--c)}
+@media (max-width:520px){.xrow.resp{padding-left:.8rem}}
+/* readiness */
+.rlist{display:grid;gap:.45rem;margin-top:.6rem}
+.rrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.4rem 1rem;align-items:center;padding:.6rem .8rem;border:1px solid var(--line);border-radius:10px}
+@media (max-width:680px){.rrow{grid-template-columns:1fr}}
+.rt{font-weight:600;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.rt .sic{font-size:1.1rem}
+.ropts{display:flex;gap:.3rem}
+.ropts button{font:inherit;font-size:.83rem;font-weight:600;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:.35rem .75rem;cursor:pointer}
+.ropts .none[aria-checked="true"]{background:var(--maroon);border-color:var(--maroon);color:#fff}
+.ropts .plan[aria-checked="true"]{background:var(--seg5);border-color:var(--seg5);color:#fff}
+.ropts .go[aria-checked="true"]{background:var(--ok);border-color:var(--ok);color:#fff}
+.pri{margin-top:1.2rem}
+.pri:empty{display:none}
+.pri h4{margin:0 0 .6rem;font-family:"Newsreader",Georgia,serif;font-size:1.3rem}
+.plist{list-style:none;margin:0;padding:0;display:grid;gap:.35rem;counter-reset:p}
+.plist li{counter-increment:p;display:grid;grid-template-columns:2rem auto minmax(0,1fr) auto;gap:.6rem;align-items:center;padding:.55rem .8rem;border-radius:8px;background:var(--surface);animation:pop .4s ease both}
+.plist li::before{content:counter(p);font-weight:700;color:var(--muted)}
+.plist .pl{font-size:.75rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:.2rem .6rem;border-radius:999px;color:#fff}
+.plist .urgent{background:var(--maroon-soft)}.plist .urgent .pl{background:var(--maroon)}
+.plist .watch .pl{background:var(--seg5)}.plist .ok .pl{background:var(--ok)}
+/* horizons */
+.hz{position:relative;height:120px;margin:1rem 4rem 0}
+@media (max-width:600px){.hz{margin:1rem 2.5rem 0}}
+.hzline{position:absolute;left:0;right:0;top:24px;height:6px;border-radius:3px;background:var(--surface-2)}
+.hzline i{display:block;height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,var(--maroon),var(--seg5));transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.hzb{position:absolute;top:0;transform:translateX(-50%);font:inherit;background:none;border:0;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:.2rem;color:var(--ink);width:150px;text-align:center}
+.hzdot{width:54px;height:54px;border-radius:50%;background:var(--bg);border:3px solid var(--line);display:grid;place-items:center;font-size:1.4rem;transition:border-color .3s,background .3s,transform .3s}
+.hzb.past .hzdot{border-color:var(--maroon);background:var(--maroon-soft)}
+.hzb[aria-pressed="true"] .hzdot{transform:scale(1.12);border-color:var(--maroon)}
+.hzb b{font-size:.92rem}.hzb small{color:var(--muted);font-size:.8rem}
+@media (max-width:600px){.hzb{width:96px}.hzb b{font-size:.78rem}}
+.hzpanel{background:var(--surface);border-radius:12px;padding:1.3rem 1.5rem;animation:pop .35s ease both;margin-top:.5rem}
+.hzpanel h3{font-size:1.4rem;margin-bottom:.6rem}
+.hzpanel h3 span{color:var(--muted);font-weight:500;font-size:1rem}
+.hzpanel ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.5rem}
+.hzpanel li{background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--maroon);border-radius:8px;padding:.7rem .9rem;animation:pop .4s ease both}
+.takeaway{margin-top:2.5rem;background:var(--maroon);color:#fff;border-radius:14px;padding:1.6rem 1.8rem;opacity:0;transform:translateY(14px);transition:opacity .6s,transform .6s}
+.takeaway.in{opacity:1;transform:none}
+.takeaway .tk{font-size:.8rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;opacity:.85}
+.takeaway p{font-family:"Newsreader",Georgia,serif;font-size:clamp(1.25rem,2.6vw,1.6rem);line-height:1.35;margin:.5rem 0 0}
+.takeaway mark.hl{background-image:linear-gradient(transparent 60%,rgba(255,255,255,.3) 60%)}
+.takeaway.in mark.hl{background-size:100% 100%}
+@media (prefers-reduced-motion: reduce){.shift,.takeaway{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<nav class="nav" aria-label="Page sections">
+  <div class="wrap">
+    <span class="course">Session 1, Page 7</span>
+    <a class="l" href="#shifts">The 10 shifts</a>
+    <a class="l" href="#ready">Readiness check</a>
+    <a class="l" href="#framework">Response framework</a>
+    <span class="prog" aria-live="polite"><span class="bar"><i id="navbar"></i></span><span id="navcount">0 of 3</span></span>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap hgrid">
+    <div>
+      <p class="kicker">Session 1, Managing Technological Change</p>
+      <blockquote class="quote">“There are two things certain in life, death and taxes.” Today, we must add a third certainty: <mark class="hl">technological disruption</mark>.</blockquote>
+      <p class="lede">Change is not just inevitable in our digital world; it’s exponential. The pace of technological transformation has accelerated dramatically, with emerging technologies reshaping entire industries within years rather than decades. Organizations that fail to anticipate and adapt to these shifts risk obsolescence.</p>
+    </div>
+    <svg class="expo" viewBox="0 0 300 220" role="img" aria-label="Illustration: the pace of change curving sharply upward over time">
+      <line x1="30" y1="190" x2="290" y2="190" class="ax"/><line x1="30" y1="20" x2="30" y2="190" class="ax"/>
+      <text x="160" y="212" text-anchor="middle" class="lb">Time</text>
+      <text x="14" y="105" text-anchor="middle" class="lb" transform="rotate(-90 14 105)">Pace of change</text>
+      <path class="lin" d="M30,185 L285,120"/>
+      <path class="exp" d="M30,186 C140,182 200,170 235,130 C258,102 272,60 284,22"/>
+      <text x="282" y="114" text-anchor="end" class="lb2">Linear</text>
+      <text x="270" y="30" text-anchor="end" class="lb3">Exponential</text>
+    </svg>
+  </div>
+</header>
+
+<main>
+<section id="shifts">
+  <div class="wrap">
+    <h2>Ten shifts reshaping information systems</h2>
+    <p class="intro">Six technology shifts and four environmental and societal shifts. Select a shift to see its future implications and the IS response it requires.</p>
+    <div class="filters" role="group" aria-label="Filter shifts">
+      <button type="button" class="tab" aria-pressed="true" data-f="all">All 10</button>
+      <button type="button" class="tab" aria-pressed="false" data-f="tech">💻 Technology</button>
+      <button type="button" class="tab" aria-pressed="false" data-f="soc">🌍 Environmental and societal</button>
+      <button type="button" class="tab" aria-pressed="false" data-f="high">High impact</button>
+      <button type="button" class="tab" aria-pressed="false" data-f="med">Medium impact</button>
+      <span class="seen" id="seen">0 of 10 explored</span>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+
+<section id="ready">
+  <div class="wrap">
+    <h2>Readiness check</h2>
+    <p class="intro">How far along is your organization on each shift? Your answers build a priority list: high-impact shifts you haven’t started belong at the top.</p>
+    <div class="activity">
+      <div class="ahead"><h3>Rate your organization</h3><span class="score" id="rscore">0 of 10 rated</span></div>
+      <div class="rlist" id="rlist"></div>
+      <div class="pri" id="pri" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<section id="framework">
+  <div class="wrap">
+    <h2>🎯 Strategic response framework</h2>
+    <p class="intro">To effectively manage these shifts, organizations should follow this structured approach.</p>
+    <div class="hz" id="hz">
+      <div class="hzline"><i id="hzfill"></i></div>
+    </div>
+    <div class="hzpanel" id="hzpanel" aria-live="polite"></div>
+
+    <div class="takeaway" id="takeaway">
+      <span class="tk">Key takeaway</span>
+      <p>The organizations that thrive in this era of constant change will be those that view these shifts not as challenges to overcome, but as <mark class="hl">opportunities to reimagine their information systems</mark> and create sustainable competitive advantages.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">University of Redlands School of Business and Society. Session 1, Page 7, Professor Murray. Questions: <a href="mailto:cheyne_murray@redlands.edu">cheyne_murray@redlands.edu</a></div>
+</footer>
+
+<script>
+(function(){
+  const KEY='is-s1-page7-progress';
+  let st={};
+  try{st=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){st={};}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
+  const TASKS=['shifts','ready','framework'];
+  function progress(){const n=TASKS.filter(k=>st[k]).length;document.getElementById('navcount').textContent=n+' of '+TASKS.length;document.getElementById('navbar').style.width=(n/TASKS.length*100)+'%';save();}
+
+  // reveal-on-scroll
+  const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.35}):null;
+  function obs(el){io?io.observe(el):el.classList.add('in');}
+  document.querySelectorAll('.hl,.expo,.takeaway').forEach(obs);
+
+  // shifts
+  const S=[
+    {c:'tech',ic:'🤖',t:'AI and machine learning integration',i:'high',now:'AI is being embedded across all IS layers, from automated customer service to predictive analytics and intelligent process automation.',next:'Complete transformation of decision-making processes, job roles, and organizational structures.',resp:'Implement AI governance frameworks, retrain the workforce, redesign data architectures for ML workloads.'},
+    {c:'tech',ic:'⚛️',t:'Quantum computing emergence',i:'med',now:'Limited to research and specialized applications, but threatening current encryption standards.',next:'Revolutionary computing power that will make current security protocols obsolete and enable unprecedented data processing.',resp:'Begin quantum-ready security planning, monitor quantum developments, prepare for infrastructure overhauls.'},
+    {c:'tech',ic:'📡',t:'Edge computing and distributed processing',i:'high',now:'Reducing latency for IoT devices, enabling real-time processing at data sources.',next:'Fundamental shift from centralized to distributed computing architectures.',resp:'Redesign network architectures, implement edge security protocols, develop distributed data management strategies.'},
+    {c:'tech',ic:'🔐',t:'Zero trust security architecture',i:'high',now:'Replacing perimeter-based security with identity-verified access controls.',next:'Complete reimagining of cybersecurity from “trust but verify” to “never trust, always verify.”',resp:'Implement identity management systems, deploy micro-segmentation, establish continuous monitoring.'},
+    {c:'tech',ic:'☁️',t:'Hybrid and multi-cloud strategies',i:'med',now:'Organizations using multiple cloud providers to avoid vendor lock-in and optimize costs.',next:'Complex integration challenges but increased flexibility and disaster resilience.',resp:'Develop cloud orchestration capabilities, implement unified data governance, establish cross-cloud security protocols.'},
+    {c:'tech',ic:'🥽',t:'Extended reality (AR/VR/MR) integration',i:'med',now:'Transforming training, collaboration, and customer experiences.',next:'New interface paradigms replacing traditional screens and keyboards.',resp:'Develop XR-compatible applications, upgrade network bandwidth, create immersive data visualization tools.'},
+    {c:'soc',ic:'🌱',t:'Sustainability and green IT mandates',i:'med',now:'Pressure to reduce the carbon footprint of IT operations and demonstrate environmental responsibility.',next:'Environmental compliance becoming as critical as security compliance.',resp:'Implement energy monitoring, migrate to renewable-powered data centers, optimize code for efficiency.'},
+    {c:'soc',ic:'🏠',t:'Remote-first and hybrid work models',i:'high',now:'Permanent shift to a distributed workforce requiring new collaboration and security paradigms.',next:'Complete redesign of workplace technologies and employee experience platforms.',resp:'Implement digital workplace platforms, enhance remote security, develop virtual collaboration tools.'},
+    {c:'soc',ic:'⚖️',t:'Data privacy and digital rights regulations',i:'high',now:'GDPR, CCPA, and emerging regulations requiring comprehensive data governance.',next:'Increasing regulatory complexity with severe penalties for non-compliance.',resp:'Implement privacy-by-design principles, establish data lineage tracking, create automated compliance reporting.'},
+    {c:'soc',ic:'🛡️',t:'Cybersecurity threat evolution',i:'high',now:'Sophisticated AI-powered attacks, ransomware-as-a-service, supply chain compromises.',next:'Cyber warfare becoming the primary threat to business continuity.',resp:'Implement threat intelligence platforms, establish incident response capabilities, create cyber resilience strategies.'}
+  ];
+  const grid=document.getElementById('grid');st.sSeen=st.sSeen||{};
+  S.forEach((s,i)=>{
+    const d=document.createElement('article');d.className='shift '+s.c;d.dataset.i=s.i;
+    d.innerHTML='<button type="button" class="shead" aria-expanded="false"><span class="sn">'+(i+1)+'</span><span class="sic" aria-hidden="true">'+s.ic+'</span><span class="stt"><b>'+s.t+'</b><span class="badge '+s.i+'">'+(s.i==='high'?'High impact':'Medium impact')+'</span></span><span class="chev" aria-hidden="true"></span></button>'
+      +'<div class="xrow now"><span class="sl">Current impact</span><p>'+s.now+'</p></div>'
+      +'<div class="more"><div class="inner"><div class="xrow next"><span class="sl">Future implications</span><p>'+s.next+'</p></div><div class="xrow resp"><span class="sl">IS response required</span><p>'+s.resp+'</p></div></div></div>';
+    const h=d.querySelector('.shead');
+    h.addEventListener('click',()=>{const o=h.getAttribute('aria-expanded')!=='true';h.setAttribute('aria-expanded',o);d.classList.toggle('open',o);if(o){st.sSeen[i]=1;d.classList.add('viewed');paintSeen();}});
+    if(st.sSeen[i])d.classList.add('viewed');
+    grid.appendChild(d);obs(d);
+  });
+  function paintSeen(){const n=Object.keys(st.sSeen).length;document.getElementById('seen').textContent=n+' of 10 explored';st.shifts=n===10;progress();}
+  paintSeen();
+  document.querySelectorAll('.filters .tab').forEach(f=>f.addEventListener('click',()=>{
+    document.querySelectorAll('.filters .tab').forEach(x=>x.setAttribute('aria-pressed',x===f));const v=f.dataset.f;
+    [...grid.children].forEach((d,i)=>{const s=S[i];d.hidden=!(v==='all'||s.c===v||s.i===v);});
+  }));
+
+  // readiness
+  const R=[['none','Not started'],['plan','Planning'],['go','Underway']];
+  const rl=document.getElementById('rlist');st.rAns=st.rAns||{};
+  S.forEach((s,i)=>{const r=document.createElement('div');r.className='rrow';
+    r.innerHTML='<span class="rt"><span class="sic" aria-hidden="true">'+s.ic+'</span>'+s.t+' <span class="badge sm '+s.i+'">'+(s.i==='high'?'High':'Medium')+'</span></span><div class="ropts" role="radiogroup" aria-label="'+s.t+'">'+R.map(o=>'<button type="button" role="radio" class="'+o[0]+'" data-v="'+o[0]+'">'+o[1]+'</button>').join('')+'</div>';
+    r.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{st.rAns[i]=b.dataset.v;paintR();}));rl.appendChild(r);});
+  function paintR(){
+    [...rl.children].forEach((r,i)=>r.querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',b.dataset.v===st.rAns[i])));
+    const n=Object.keys(st.rAns).length;document.getElementById('rscore').textContent=n+' of 10 rated';st.ready=n===10;
+    const p=document.getElementById('pri');
+    if(!st.ready){p.innerHTML='';progress();return;}
+    const score=i=>(S[i].i==='high'?2:1)*({none:3,plan:2,go:1}[st.rAns[i]]);
+    const order=S.map((s,i)=>i).sort((a,b)=>score(b)-score(a));
+    const lvl=i=>score(i)>=4?'urgent':score(i)>=2?'watch':'ok';
+    const lab={urgent:'Act now',watch:'Plan for it',ok:'On track'};
+    p.innerHTML='<h4>Your priority list</h4><ol class="plist">'+order.map((i,k)=>'<li class="'+lvl(i)+'" style="animation-delay:'+(k*.05)+'s"><span class="pic" aria-hidden="true">'+S[i].ic+'</span><span class="pt">'+S[i].t+'</span><span class="pl">'+lab[lvl(i)]+'</span></li>').join('')+'</ol><p class="muted" style="margin:.6rem 0 0">Your top one or two items are strong candidates for the “future value” section of your Initial Paper.</p>';
+    progress();
+  }
+  paintR();
+
+  // framework horizons
+  const H=[
+    ['🚀','Immediate actions','0–12 months',['Conduct technology readiness assessments','Establish innovation labs and pilot programs','Develop digital transformation roadmaps','Implement agile IT governance structures']],
+    ['📈','Medium-term planning','1–3 years',['Redesign core IT architectures for flexibility','Invest in workforce reskilling and digital literacy','Establish strategic technology partnerships','Implement comprehensive data strategies']],
+    ['🔮','Long-term vision','3+ years',['Build adaptive organizational capabilities','Create sustainable competitive advantages through technology','Develop ecosystem-based business models','Prepare for next-generation technology disruptions']]
+  ];
+  const hz=document.getElementById('hz'),hp=document.getElementById('hzpanel'),fill=document.getElementById('hzfill');st.hSeen=st.hSeen||{};
+  H.forEach((h,i)=>{const b=document.createElement('button');b.type='button';b.className='hzb';b.style.left=(i/(H.length-1)*100)+'%';
+    b.innerHTML='<span class="hzdot">'+h[0]+'</span><b>'+h[1]+'</b><small>'+h[2]+'</small>';b.addEventListener('click',()=>showH(i));hz.appendChild(b);});
+  function showH(i){[...hz.querySelectorAll('.hzb')].forEach((b,j)=>{b.setAttribute('aria-pressed',j===i);b.classList.toggle('past',j<=i);});
+    fill.style.width=(i/(H.length-1)*100)+'%';const h=H[i];
+    hp.innerHTML='<h3>'+h[0]+' '+h[1]+' <span>('+h[2]+')</span></h3><ul>'+h[3].map((x,k)=>'<li style="animation-delay:'+(k*.08)+'s">'+x+'</li>').join('')+'</ul>';
+    st.hSeen[i]=1;st.framework=Object.keys(st.hSeen).length===3;progress();}
+  showH(0);
+  progress();
+})();
+</script>
+</body>
+</html>
